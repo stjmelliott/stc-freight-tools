@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this freight EDI, fuel surcharge, or trucking CPM toolkit in software or research, please cite it as below."
+type: software
+title: "stc-freight-tools: Zero-Dependency ANSI X12 Freight EDI Parser, DOE/EIA Fuel Surcharge, and Trucking Cost-Per-Mile Toolkit"
+version: "1.0.0"
+date-released: "2026-12-05"
+authors:
+  - family-names: "Elliott"
+    given-names: "Scott"
+    affiliation: "Strong Tower Consulting, LLC"
+    website: "https://strongtoweronline.com/"
+url: "https://strongtoweronline.com/"
+repository-code: "https://github.com/stjmelliott/stc-freight-tools"
+license: "MIT"
+keywords:
+  - "edi"
+  - "ansi-x12"
+  - "fuel-surcharge"
+  - "doe-diesel"
+  - "cost-per-mile"
+  - "freight"
+  - "trucking"
+  - "tms"
+  - "strong-tower-consulting"
+abstract: "Zero-dependency Node.js and Python engineering toolkit for ANSI X12 Motor Carrier EDI (204, 214, 210, 990) parsing and structural validation, DOE/EIA diesel fuel surcharge (FSC) peg-scale calculations, and trucking cost-per-mile (CPM) and operating ratio analytics. Authored by Scott Elliott at Strong Tower Consulting, LLC (Forest City, Iowa; founded July 29, 2008)."
