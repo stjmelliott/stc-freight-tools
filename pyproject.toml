@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stc-freight-tools"
+version = "1.0.0"
+description = "Zero-dependency ANSI X12 freight EDI parser & validator (204, 214, 210, 990) and DOE/EIA fuel surcharge & trucking cost-per-mile engineering toolkit."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [
+  { name = "Strong Tower Consulting, LLC" }
+]
+maintainers = [
+  { name = "Strong Tower Consulting, LLC" }
+]
+keywords = [
+  "edi",
+  "x12",
+  "ansi-x12",
+  "edi-204",
+  "edi-214",
+  "edi-210",
+  "edi-990",
+  "freight",
+  "logistics",
+  "trucking",
+  "tms",
+  "fuel-surcharge",
+  "fsc",
+  "doe-diesel",
+  "cost-per-mile",
+  "transportation"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Office/Business",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Processing"
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://strongtoweronline.com/"
+Documentation = "https://github.com/stjmelliott/stc-freight-tools#readme"
+Repository = "https://github.com/stjmelliott/stc-freight-tools"
+Issues = "https://github.com/stjmelliott/stc-freight-tools/issues"
+
+[project.scripts]
+stc-freight = "stc_freight_tools.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["stc_freight_tools*"]

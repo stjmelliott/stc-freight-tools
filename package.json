@@ -1,0 +1,58 @@
+{
+  "name": "stc-freight-tools",
+  "version": "1.0.0",
+  "description": "Zero-dependency ANSI X12 freight EDI parser & validator (204, 214, 210, 990) and DOE/EIA fuel surcharge & trucking cost-per-mile engineering toolkit.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./edi": "./src/ediParser.js",
+    "./fsc": "./src/fscCalculator.js"
+  },
+  "bin": {
+    "stc-freight": "./bin/stc-freight.js"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/run-tests.mjs"
+  },
+  "keywords": [
+    "edi",
+    "x12",
+    "ansi-x12",
+    "edi-204",
+    "edi-214",
+    "edi-210",
+    "edi-990",
+    "freight",
+    "logistics",
+    "trucking",
+    "tms",
+    "fuel-surcharge",
+    "fsc",
+    "doe-diesel",
+    "cost-per-mile",
+    "transportation"
+  ],
+  "author": {
+    "name": "Strong Tower Consulting, LLC",
+    "url": "https://strongtoweronline.com/"
+  },
+  "license": "MIT",
+  "homepage": "https://strongtoweronline.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stjmelliott/stc-freight-tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stjmelliott/stc-freight-tools/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
