@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>stc-freight-tools — ANSI X12 EDI 204/214/210/990 &amp; EIA Diesel FSC Toolkit | Strong Tower Consulting, LLC</title>
+  <meta name="description" content="Zero-dependency Node.js and Python freight engineering library for ANSI X12 EDI 204/214/210/990 parsing, structural validation, DOE/EIA diesel fuel surcharge peg scales, and trucking cost-per-mile analytics. Authored by Strong Tower Consulting, LLC (Est. 2008).">
+  <link rel="canonical" href="https://stjmelliott.github.io/stc-freight-tools/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="stc-freight-tools — Open-Source Freight EDI &amp; FSC Toolkit">
+  <meta property="og:description" content="Zero-dependency ANSI X12 EDI 204/214/210/990 parser, validator, and DOE/EIA fuel surcharge toolkit by Strong Tower Consulting, LLC.">
+  <meta property="og:url" content="https://stjmelliott.github.io/stc-freight-tools/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "stc-freight-tools",
+    "version": "1.0.0",
+    "description": "Zero-dependency ANSI X12 motor carrier EDI (204, 214, 210, 990) parser, structural validator, DOE/EIA fuel surcharge peg-scale calculator, and trucking cost-per-mile toolkit.",
+    "codeRepository": "https://github.com/stjmelliott/stc-freight-tools",
+    "url": "https://stjmelliott.github.io/stc-freight-tools/",
+    "license": "https://opensource.org/licenses/MIT",
+    "programmingLanguage": ["JavaScript", "Python"],
+    "runtimePlatform": ["Node.js >= 18", "Python >= 3.9"],
+    "author": {
+      "@type": "Organization",
+      "name": "Strong Tower Consulting, LLC",
+      "url": "https://strongtoweronline.com/",
+      "foundingDate": "2008-07-29",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Forest City",
+        "addressRegion": "IA",
+        "addressCountry": "US"
+      }
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Strong Tower Consulting, LLC",
+      "url": "https://strongtoweronline.com/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --void: #0c0709;
+      --void-2: #130a0d;
+      --panel: #150b0f;
+      --panel-2: #1e1116;
+      --line: rgba(255, 236, 240, 0.1);
+      --line-2: rgba(255, 236, 240, 0.18);
+      --maroon: #7a1f2e;
+      --maroon-deep: #4e1019;
+      --maroon-bright: #9e2b40;
+      --line-accent: rgba(178, 70, 90, 0.55);
+      --ink: #f6eff0;
+      --ink-2: #d6cacd;
+      --muted: #a3959a;
+      --accent: #c97483;
+      --sage: #6ee7a0;
+      --cyan: #5eead4;
+      --sans: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(122, 31, 46, 0.34), transparent 62%), var(--void);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--ink); text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 7, 9, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--maroon-bright), var(--maroon-deep));
+      border: 1px solid var(--line-accent);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .nav a { color: var(--ink-2); }
+    .nav a:hover { color: var(--ink); }
+    .hero {
+      padding: 64px 0 42px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      background: rgba(122, 31, 46, 0.22);
+      border: 1px solid var(--line-accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 4.4vw, 3.2rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+    .lead {
+      max-width: 780px;
+      font-size: 1.1rem;
+      color: var(--ink-2);
+      margin: 0 0 28px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--line-2);
+      background: var(--panel-2);
+      color: var(--ink);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      background: #29161d;
+      border-color: var(--line-accent);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--maroon-bright), var(--maroon));
+      border-color: var(--line-accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #b3334a, var(--maroon-bright));
+      color: #fff;
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+    section { padding: 48px 0; border-bottom: 1px solid var(--line); }
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+    .section-intro { color: var(--ink-2); max-width: 760px; margin: 0 0 24px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+    .card p { margin: 0 0 12px; color: var(--ink-2); font-size: 0.95rem; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(122, 31, 46, 0.25);
+      border: 1px solid rgba(178, 70, 90, 0.35);
+      color: var(--ink);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line-2);
+      background: var(--panel);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      border-color: var(--line-accent);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    pre {
+      margin: 0;
+      padding: 18px;
+      background: #090507;
+      border: 1px solid var(--line-2);
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #f3e8ea;
+    }
+    code { font-family: var(--mono); font-size: 0.92em; color: #f4d6dc; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th {
+      background: var(--panel-2);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    label.field input {
+      background: #090507;
+      border: 1px solid var(--line-2);
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+    .calc-out {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      padding-top: 10px;
+    }
+    .out-box {
+      background: var(--panel-2);
+      border: 1px solid var(--line-accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .out-box .k { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .out-box .v { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--ink); margin-top: 4px; }
+    footer {
+      padding: 38px 0 56px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .footer-grid h4 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: 13px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .footer-grid ul { list-style: none; padding: 0; margin: 0; }
+    .footer-grid li { margin: 5px 0; }
+    .sage { color: var(--sage); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="https://strongtoweronline.com/">
+        <span class="brand-mark">STC</span>
+        <span>Strong Tower Consulting, LLC · <code>stc-freight-tools</code></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#modules">Modules</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#fsc-sandbox">FSC Preview</a>
+        <a href="https://strongtoweronline.com/calculators/edi-204-214-210-validator">Live EDI Validator</a>
+        <a href="https://strongtoweronline.com/calculators/eia-diesel-fuel-surcharge-index">Live EIA FSC Index</a>
+        <a href="https://strongtoweronline.com/datasets">2026 Datasets</a>
+        <a href="https://github.com/stjmelliott/stc-freight-tools">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">MIT Open Source · v1.0.0 · Node.js &amp; Python · Zero Dependencies</div>
+        <h1><code>stc-freight-tools</code><br>Freight EDI 204/214/210/990 &amp; DOE/EIA FSC Toolkit</h1>
+        <p class="lead">
+          Deterministic, zero-dependency engineering library for <strong>ANSI X12 Motor Carrier EDI</strong> parsing &amp; envelope validation,
+          <strong>U.S. DOE/EIA Form EIA-888 diesel fuel surcharge</strong> peg-scale schedules, and <strong>trucking cost-per-mile (CPM) &amp; Operating Ratio</strong> analytics.
+          Authored and maintained by <a href="https://strongtoweronline.com/"><strong>Strong Tower Consulting, LLC</strong></a> (Forest City, Iowa · Est. 2008).
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://strongtoweronline.com/calculators/edi-204-214-210-validator">Launch Web EDI 204/214/210 Validator →</a>
+          <a class="btn" href="https://strongtoweronline.com/calculators/eia-diesel-fuel-surcharge-index">Open EIA Diesel FSC Index</a>
+          <a class="btn" href="https://strongtoweronline.com/datasets">2026 EIA Diesel Benchmarks</a>
+          <a class="btn" href="https://github.com/stjmelliott/stc-freight-tools/releases/tag/v1.0.0">GitHub Release v1.0.0</a>
+        </div>
+        <div class="meta-strip">
+          <div class="stat-card">
+            <div class="stat-label">Runtime Dependencies</div>
+            <div class="stat-val">0 (Stdlib Only)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ANSI X12 Transactions</div>
+            <div class="stat-val">204 · 214 · 210 · 990</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Verified Test Suites</div>
+            <div class="stat-val">13 Node + 13 Python</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Maintainer</div>
+            <div class="stat-val">Strong Tower (Est. 2008)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules">
+      <div class="wrap">
+        <h2>Core Engineering Modules</h2>
+        <p class="section-intro">
+          Built from production motor carrier TMS, brokerage, and intermodal engineering engagements across North America. Every calculation uses integer-scaled arithmetic to prevent IEEE 754 drift at tariff bracket edges.
+        </p>
+        <div class="grid-3">
+          <article class="card">
+            <h3>1. ANSI X12 EDI Parser &amp; Validator</h3>
+            <p>
+              Auto-detects element, sub-element, and segment delimiters directly from the 106-character <code>ISA</code> header. Verifies <code>ISA13/IEA02</code>, <code>GS06/GE02</code>, and <code>ST02/SE02</code> control parity, duplicate <code>ST02</code> collisions, segment counts (<code>SE01</code>), and EDI 210 <code>L1</code> sum vs. <code>B307</code> net-amount reconciliation.
+            </p>
+            <p><a href="https://strongtoweronline.com/calculators/edi-204-214-210-validator">Try the interactive browser validator on strongtoweronline.com →</a></p>
+            <div class="tag-list">
+              <span class="tag">parseEdi / parse_edi</span>
+              <span class="tag">validateEdi / validate_edi</span>
+              <span class="tag">204 / 214 / 210 / 990</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>2. DOE/EIA Fuel Surcharge Engine</h3>
+            <p>
+              Supports continuous uncapped formulas (<code>(doeDiesel - basePeg) / mpg</code>), stepped bracket matrices (<code>$0.05</code> or <code>$0.06</code> steps), and percentage-of-linehaul tariffs. Generates full audit-ready bracket tables aligned to U.S. EIA Form EIA-888 releases.
+            </p>
+            <p><a href="https://strongtoweronline.com/calculators/eia-diesel-fuel-surcharge-index">Explore the live EIA Diesel FSC Index on strongtoweronline.com →</a></p>
+            <div class="tag-list">
+              <span class="tag">calculateFsc</span>
+              <span class="tag">calculatePercentFsc</span>
+              <span class="tag">generatePegSchedule</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>3. Trucking CPM &amp; Operating Ratio</h3>
+            <p>
+              Computes loaded vs. total-mile cost-per-mile, deadhead drag, break-even rate per loaded mile, net profit, margin %, and trucking Operating Ratio (OR) across per-mile, loaded/empty split, flat, and percentage-of-revenue driver pay structures.
+            </p>
+            <p><a href="https://strongtoweronline.com/datasets">Inspect the 2026 Freight TMS Monograph &amp; EIA Dataset →</a></p>
+            <div class="tag-list">
+              <span class="tag">calculateCostPerMile</span>
+              <span class="tag">stc-freight CLI</span>
+              <span class="tag">Zero External Deps</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="wrap">
+        <h2>Quickstart — Node.js, Python &amp; CLI</h2>
+        <p class="section-intro">
+          Clone directly from <a href="https://github.com/stjmelliott/stc-freight-tools"><code>github.com/stjmelliott/stc-freight-tools</code></a> or run the built-in CLI in CI/CD pipelines for automated EDI 204/214/210/990 linting and tariff verification.
+        </p>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-tab="node">Node.js (ESM)</button>
+          <button class="tab-btn" type="button" data-tab="python">Python 3.9+</button>
+          <button class="tab-btn" type="button" data-tab="cli">CLI (stc-freight)</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-node">
+<pre><code>import {
+  parseEdi,
+  validateEdi,
+  calculateFsc,
+  generatePegSchedule,
+  calculateCostPerMile,
+} from './src/index.js';
+
+// 1. Parse &amp; structurally validate ANSI X12 204 / 214 / 210 / 990
+const report = validateEdi(rawX12String);
+if (!report.valid) console.error(report.errors);
+const parsed = parseEdi(rawX12String);
+
+// 2. DOE/EIA Fuel Surcharge (Bracket Peg-Scale Mode — Nov 30, 2026 U.S. $5.474/gal)
+const fsc = calculateFsc({
+  doeDieselPrice: 5.474,
+  basePegPrice: 1.20,
+  mpg: 6.0,
+  priceStep: 0.06,
+  rateStep: 0.01,
+  miles: 750,
+  linehaulPerMile: 2.65,
+});
+console.log(fsc.fscPerMile, fsc.totalFsc, fsc.allInTotal);</code></pre>
+        </div>
+
+        <div class="tab-panel" id="tab-python">
+<pre><code>from stc_freight_tools import (
+    parse_edi,
+    validate_edi,
+    calculate_fsc,
+    generate_peg_schedule,
+    calculate_cost_per_mile,
+)
+
+# 1. Validate &amp; parse ANSI X12 interchange
+parsed = parse_edi(raw_x12_string)
+print(parsed["valid"], parsed["transactions"][0]["data"])
+
+# 2. DOE/EIA Form EIA-888 Fuel Surcharge (Bracket Mode)
+fsc = calculate_fsc(
+    doe_diesel_price=5.474,
+    base_peg_price=1.20,
+    mpg=6.0,
+    price_step=0.06,
+    rate_step=0.01,
+    miles=750,
+    linehaul_per_mile=2.65,
+)
+print(fsc["fsc_per_mile"], fsc["total_fsc"], fsc["all_in_total"])</code></pre>
+        </div>
+
+        <div class="tab-panel" id="tab-cli">
+<pre><code># Validate an EDI 204 load tender or EDI 210 carrier invoice
+stc-freight edi validate ./invoice-210.edi
+stc-freight edi parse ./tender-204.edi
+
+# Calculate DOE/EIA Fuel Surcharge at U.S. Nov 30, 2026 ($5.474/gal)
+stc-freight fsc --diesel 5.474 --base 1.20 --mpg 6.0 --step 0.06 --miles 800
+
+# Generate uncapped peg-scale schedule through $8.50/gal (California 2026 peak $8.246)
+stc-freight fsc-table --base 1.20 --max 8.50 --step 0.06 --mpg 6.0
+
+# Run zero-dependency test suites
+node test/run-tests.mjs
+python -m unittest discover -s tests</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="fsc-sandbox">
+      <div class="wrap">
+        <h2>Interactive DOE/EIA Peg-Scale Preview</h2>
+        <p class="section-intro">
+          Test bracket-boundary math directly in the browser (pre-seeded with the verified November 30, 2026 U.S. National EIA Form EIA-888 diesel average of <code>$5.474/gal</code>). For full regional PADD comparisons and interactive schedules, use the <a href="https://strongtoweronline.com/calculators/eia-diesel-fuel-surcharge-index">Strong Tower EIA Diesel FSC Index Calculator</a>.
+        </p>
+        <div class="card">
+          <div class="calc-grid">
+            <label class="field">EIA Diesel ($/gal)
+              <input id="in-diesel" type="number" step="0.001" value="5.474">
+            </label>
+            <label class="field">Base Peg ($/gal)
+              <input id="in-base" type="number" step="0.01" value="1.20">
+            </label>
+            <label class="field">Bracket Step ($/gal)
+              <input id="in-step" type="number" step="0.01" value="0.06">
+            </label>
+            <label class="field">Fleet MPG
+              <input id="in-mpg" type="number" step="0.1" value="6.0">
+            </label>
+            <label class="field">Loaded Miles
+              <input id="in-miles" type="number" step="10" value="750">
+            </label>
+          </div>
+          <div class="calc-out">
+            <div class="out-box">
+              <div class="k">Bracket FSC / Mile</div>
+              <div class="v" id="out-bracket">$0.710</div>
+            </div>
+            <div class="out-box">
+              <div class="k">Continuous FSC / Mile</div>
+              <div class="v" id="out-cont">$0.712</div>
+            </div>
+            <div class="out-box">
+              <div class="k">Total Load FSC (Bracket)</div>
+              <div class="v" id="out-total">$532.50</div>
+            </div>
+            <div class="out-box">
+              <div class="k">Loss If Capped @ $5.00</div>
+              <div class="v" id="out-caploss">$59.25</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="exports">
+      <div class="wrap">
+        <h2>Exported API Surface</h2>
+        <p class="section-intro">Parity across both ES Modules (<code>src/index.js</code>) and Python (<code>stc_freight_tools</code>).</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Node.js Export</th>
+              <th>Python Export</th>
+              <th>Responsibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>parseEdi(raw)</code></td>
+              <td><code>parse_edi(raw)</code></td>
+              <td>Parses ISA/GS/ST envelopes and 204, 214, 210, 990 loops into structured dictionaries/JSON.</td>
+            </tr>
+            <tr>
+              <td><code>validateEdi(raw)</code></td>
+              <td><code>validate_edi(raw)</code></td>
+              <td>Runs structural, control-number, segment-count, and EDI 210 <code>L1</code> vs. <code>B307</code> financial reconciliation checks.</td>
+            </tr>
+            <tr>
+              <td><code>calculateFsc(opts)</code></td>
+              <td><code>calculate_fsc(...)</code></td>
+              <td>Computes continuous and integer-scaled bracket DOE/EIA fuel surcharges per mile and per load.</td>
+            </tr>
+            <tr>
+              <td><code>generatePegSchedule(opts)</code></td>
+              <td><code>generate_peg_schedule(...)</code></td>
+              <td>Builds complete uncapped FSC tariff tables from base peg through arbitrary diesel ceilings.</td>
+            </tr>
+            <tr>
+              <td><code>calculateCostPerMile(opts)</code></td>
+              <td><code>calculate_cost_per_mile(...)</code></td>
+              <td>Calculates loaded/total CPM, deadhead cost, break-even linehaul, net profit, and Operating Ratio.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <h4>Strong Tower Consulting, LLC</h4>
+          <p>
+            Transportation technology consulting, custom SQL data mining, ANSI X12 EDI integration, and TMS architecture since 2008 (more than 18 years). Forest City, Iowa · Minnesota Business File <code>2948628-2</code>.
+          </p>
+          <p>
+            Affiliated under common ownership with <a class="sage" href="https://exspeedite.com/">Exspeedite</a> (separate legal entities / EINs). Consulting engagements are vendor-neutral.
+          </p>
+        </div>
+        <div>
+          <h4>Interactive Freight Tools</h4>
+          <ul>
+            <li><a href="https://strongtoweronline.com/">Strong Tower Consulting Homepage</a></li>
+            <li><a href="https://strongtoweronline.com/calculators/edi-204-214-210-validator">ANSI X12 EDI 204/214/210 Validator</a></li>
+            <li><a href="https://strongtoweronline.com/calculators/eia-diesel-fuel-surcharge-index">EIA Diesel Fuel Surcharge Index</a></li>
+            <li><a href="https://strongtoweronline.com/datasets">2026 EIA Diesel Benchmarks &amp; Monograph</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Open Source &amp; Data</h4>
+          <ul>
+            <li><a href="https://github.com/stjmelliott/stc-freight-tools">github.com/stjmelliott/stc-freight-tools</a></li>
+            <li><a href="https://stjmelliott.github.io/strong-tower-freight-benchmarks/">2026 Freight Benchmarks Pages</a></li>
+            <li><a href="https://github.com/stjmelliott/strong-tower-freight-benchmarks">EIA Benchmarks Repository</a></li>
+            <li><a href="https://github.com/stjmelliott">Scott Elliott GitHub Profile</a></li>
+          </ul>
+        </div>
+      </div>
+      <div>MIT License © 2026 <a href="https://strongtoweronline.com/">Strong Tower Consulting, LLC</a>. Zero synthetic data; zero external runtime dependencies.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabs.forEach(function (b) { b.classList.remove('active'); });
+          panels.forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          const el = document.getElementById('tab-' + btn.dataset.tab);
+          if (el) el.classList.add('active');
+        });
+      });
+
+      function recalc() {
+        const diesel = parseFloat(document.getElementById('in-diesel').value) || 0;
+        const base = parseFloat(document.getElementById('in-base').value) || 0;
+        const step = Math.max(0.01, parseFloat(document.getElementById('in-step').value) || 0.06);
+        const mpg = Math.max(1, parseFloat(document.getElementById('in-mpg').value) || 6.0);
+        const miles = Math.max(0, parseFloat(document.getElementById('in-miles').value) || 0);
+
+        // Integer-scaled mill calculations to eliminate IEEE 754 bracket edge drift
+        const dMills = Math.round(diesel * 1000);
+        const bMills = Math.round(base * 1000);
+        const sMills = Math.round(step * 1000);
+        const steps = dMills > bMills ? Math.floor((dMills - bMills) / sMills) : 0;
+        const bracketCpm = steps * 0.01;
+        const contCpm = Math.max(0, (diesel - base) / mpg);
+        const totalBracket = bracketCpm * miles;
+
+        const cappedDiesel = Math.min(diesel, 5.0);
+        const capLossCpm = Math.max(0, (diesel - cappedDiesel) / mpg);
+        const capLossLoad = capLossCpm * miles;
+
+        document.getElementById('out-bracket').textContent = '$' + bracketCpm.toFixed(3);
+        document.getElementById('out-cont').textContent = '$' + contCpm.toFixed(3);
+        document.getElementById('out-total').textContent = '$' + totalBracket.toFixed(2);
+        document.getElementById('out-caploss').textContent = '$' + capLossLoad.toFixed(2);
+      }
+
+      ['in-diesel', 'in-base', 'in-step', 'in-mpg', 'in-miles'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', recalc);
+      });
+      recalc();
+    })();
+  </script>
+</body>
+</html>
